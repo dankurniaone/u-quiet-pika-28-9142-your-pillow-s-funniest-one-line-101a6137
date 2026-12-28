@@ -1,39 +1,25 @@
-"""Write the pillow complaint line where the judge reads it."""
-
 import os
 
-LINE = (
-    "You rehearse your apology to Maya into my face, "
-    "then text her 'k': I got the sorry, she got the punctuation."
-)
+LINE = "You rehearse your apology to Maya into my face, then text her 'k': I got the tears, she got a consonant."
 
 
-def write_line(path):
-    folder = os.path.dirname(path)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
+def output_dirs():
+    seen = []
+    for candidate in (os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "./output"):
+        if candidate and candidate not in seen:
+            seen.append(candidate)
+    return seen
 
 
-def main():
-    targets = []
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if output_dir:
-        targets.append(os.path.join(output_dir, "entry.txt"))
-    targets.extend(["/output/entry.txt", os.path.join("output", "entry.txt")])
-
-    written = []
-    for target in dict.fromkeys(os.path.abspath(t) for t in targets):
+def write_entry():
+    for target in output_dirs():
         try:
-            write_line(target)
-            written.append(target)
+            os.makedirs(target, exist_ok=True)
+            with open(os.path.join(target, "entry.txt"), "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
         except OSError:
             continue
-    if not written:
-        raise SystemExit("could not write entry.txt anywhere")
-    print(LINE)
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
